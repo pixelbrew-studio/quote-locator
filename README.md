@@ -10,10 +10,14 @@ Useful for evidence-backed AI interfaces, research notes, document review tools,
 
 ## Install
 
-`quote-locator` is not published to npm yet. To install straight from GitHub, pin a tag for reproducible builds. GitHub installs run the package `prepare` script and build `dist` from source during installation (npm may ask you to approve the package's install script):
+```bash
+npm i quote-locator
+```
+
+If you want the source instead of the package, install a tag, which builds `dist` during installation:
 
 ```bash
-npm i github:pixelbrew-studio/quote-locator#v0.1.3
+npm i github:pixelbrew-studio/quote-locator#v0.1.4
 ```
 
 ## Use
