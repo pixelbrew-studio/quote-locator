@@ -275,6 +275,18 @@ test("CLI exits 2 on usage error (missing arguments)", () => {
   assert.match(result.stderr, /Usage:/);
 });
 
+test("CLI --help and -h print usage and exit 0", () => {
+  for (const flag of ["--help", "-h"]) {
+    const result = spawnSync("node", ["dist/cli.js", flag], {
+      cwd: new URL("..", import.meta.url).pathname,
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /Usage:/);
+  }
+});
+
 test("locateAllQuotes returns every exact occurrence, non-overlapping", () => {
   const source = "careful sentence and then a careful sentence again";
   const results = locateAllQuotes(source, "careful sentence");

@@ -11,6 +11,12 @@ function fail(message: string): never {
   process.exit(2);
 }
 
+// Help is checked before any argument validation so it never counts as a usage error.
+if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
+  console.log(USAGE);
+  process.exit(0);
+}
+
 let values: {
   all?: boolean;
   "min-score"?: string;

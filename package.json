@@ -1,6 +1,6 @@
 {
   "name": "quote-locator",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Find claimed quotes inside source text with exact, normalized, and fuzzy matching.",
   "type": "module",
   "repository": {
