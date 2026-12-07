@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import test from "node:test";
 
 import { locateQuote, locateAllQuotes } from "../dist/index.js";
@@ -595,4 +595,29 @@ test("S3 CLI reads the source from STDIN when the source arg is '-'", () => {
   assert.equal(result.status, 0);
   assert.equal(JSON.parse(result.stdout).found, true);
   assert.equal(JSON.parse(result.stdout).matchedText, "useful tool");
+});
+
+test("CLI delivers full output when stdout is a pipe", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "quote-locator-pipe-"));
+  const source = join(dir, "source.txt");
+  const quote = join(dir, "quote.txt");
+  const sourceText = "needle ".repeat(5000);
+  writeFileSync(source, sourceText);
+  writeFileSync(quote, "needle");
+  const expected = JSON.stringify(locateAllQuotes(sourceText, "needle"), null, 2) + "\n";
+  assert.ok(expected.length > 65536, "fixture must exceed the 64 KB pipe buffer");
+
+  const child = spawn("node", ["dist/cli.js", "--all", source, quote], {
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const chunks = [];
+  child.stdout.on("data", (chunk) => {
+    chunks.push(chunk);
+  });
+  const code = await new Promise((resolve) => child.on("close", resolve));
+  const output = Buffer.concat(chunks).toString("utf8");
+
+  assert.equal(output.length, expected.length);
+  assert.equal(output, expected);
+  assert.equal(code, 0);
 });
